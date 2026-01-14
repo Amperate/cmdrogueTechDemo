@@ -1,0 +1,509 @@
+body {
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #111;
+    color: #eee;
+}
+
+/* Layout grid tweaks (if not already set up this way) */
+.game-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: auto 1fr;
+    gap: 1rem;
+    box-sizing: border-box;
+}
+
+.log {
+    background: #111;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #2a2a2a;
+    height: 600px;
+    overflow: hidden;
+    margin-top: 0;
+    margin-bottom: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    inset: 0;
+}
+
+.log-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    margin-top: 0.1rem;
+    margin-bottom: 0.1rem;
+    line-height: 1.1;    
+    white-space: pre-wrap; 
+    font-family: monospace; 
+    font-size: 0.9rem;
+}
+
+.log-scroll p {
+    margin: 0.15rem 0;
+}
+
+
+.hud {
+    grid-column: 1 / -1; /* span both columns */
+}
+
+/* --- HUD BAR --- */
+
+.hud-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: #1a1a1a;
+    border-radius: 10px;
+    border: 1px solid #2c2c2c;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+}
+
+/* Left block: time / mode */
+
+.hud-time-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.hud-mode span {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #aaa;
+}
+
+.hud-time-row {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.hud-day {
+    font-weight: 600;
+}
+
+.hud-separator {
+    opacity: 0.5;
+}
+
+.hud-time {
+    opacity: 0.85;
+}
+
+/* Right block: player header + stats */
+
+.hud-player-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    text-align: right;
+}
+
+.hud-player-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.hud-player-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: capitalize;
+}
+
+.hud-player-level {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+/* Stats row */
+
+.hud-stats-row {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.hud-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+.hud-stat-icon {
+    font-size: 0.9rem;
+    line-height: 1;
+}
+
+.hud-stat-label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.7rem;
+    opacity: 0.75;
+}
+
+.hud-stat-value {
+    font-weight: 500;
+}
+
+/* XP bar */
+
+.hud-stat-xp {
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.hud-xp-text {
+    font-size: 0.75rem;
+    opacity: 0.9;
+}
+
+.hud-xp-bar {
+    position: relative;
+    width: 70px;
+    height: 6px;
+    border-radius: 999px;
+    background: #333;
+    overflow: hidden;
+}
+
+.hud-xp-fill {
+    position: absolute;
+    inset: 0;
+    width: 40%; /* placeholder; override with Thymeleaf later */
+    background: linear-gradient(90deg, #00ffcc, #00b3ff);
+    border-radius: inherit;
+}
+
+/* Responsive tweak for small screens */
+
+@media (max-width: 900px) {
+    .game-container {
+        grid-template-columns: 1fr;
+    }
+
+    .hud-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: left;
+    }
+
+    .hud-player-block {
+        text-align: left;
+        align-items: flex-start;
+    }
+
+    .hud-player-row {
+        justify-content: flex-start;
+    }
+
+    .hud-stats-row {
+        justify-content: flex-start;
+    }
+}
+
+
+.actions {
+    background: #1a1a1a;
+    padding: 1rem;
+    border-radius: 8px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    width: 100%;
+    transform: translateX(250px);
+}
+
+.actions form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+    align-items: center;
+}
+
+.actions form button {
+    display: inline-block;
+    margin: 0.25rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    background: #444;
+    color: #fff;
+    cursor: pointer;
+    min-width: 110px;
+    font-family: monospace;
+}
+
+.actions form button:hover {
+    background: #666;
+}
+
+.actions button[disabled] {
+    background: #333;
+    color: #777;
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.actions .stamina-cost {
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.actions form h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* NPC talk block styling */
+.npc-talk {
+    background: #1a1a1a;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #2a2a2a;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    width: 25%;
+    transform: translateX(250px); /* match Actions shift, or tweak as needed */
+}
+
+/* NPC talk block styling */
+.npc-talk-block {
+    background: #1a1a1a;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #2a2a2a;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    width: calc(25% + 150px);
+    transform: translateX(275px) translateY(10px);
+    
+}
+
+.npc-talk-block h2 {
+    margin: 0 0 0.5rem;
+    letter-spacing: 0.08em;
+}
+
+.npc-talk-block button {
+    display: inline-block;
+    margin: 0.25rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    background: #444;
+    color: #fff;
+    cursor: pointer;
+    min-width: 110px;
+    font-family: monospace;
+}
+
+.npc-talk-block button:hover {
+    background: #666;
+}
+
+
+.rest-button {
+    margin-left: 0.5rem;
+}
+
+.rest-button--disabled,
+.rest-button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+.flee-button {
+    margin-left: 0.5rem;       
+}
+
+.flee-button--disabled,
+.flee-button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.flee-submenu {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #444;
+    background-color: #111;    
+}
+
+.flee-submenu__title {
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+.flee-submenu__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0.35rem;
+}
+
+.flee-submenu__buttons button {
+    flex: 1 1 4rem;    /* grow/shrink, min width-ish */
+}
+
+.flee-submenu__cancel {
+    width: 100%;
+}
+
+@media (max-width: 850px) {
+    .game-container {
+        grid-template-columns: 1fr;
+    }
+
+    .hud {
+        grid-column: 1 / 2;
+    }
+}
+
+/* Cheat console overlay */
+
+.cheat-console {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    background: rgba(20, 20, 20, 0.95);
+    border: 1px solid #555;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    display: none; /* hidden by default */
+    z-index: 1000;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+    min-width: 260px;
+    max-width: 360px;
+    font-size: 0.9rem;
+}
+
+.cheat-console.visible {
+    display: block;
+}
+
+.cheat-console form {
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+}
+
+.cheat-console input[type="text"] {
+    flex: 1;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid #666;
+    background: #111;
+    color: #eee;
+}
+
+.cheat-console button {
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid #666;
+    background: #333;
+    color: #eee;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.cheat-console button:hover {
+    background: #555;
+}
+
+.cheat-label {
+    margin-right: 0.2rem;
+}
+
+.cheat-hint {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: #aaa;
+    text-align: right;
+}
+
+.cmdr-modal-backdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.cmdr-modal-backdrop.cmdr-hidden {
+  display: none;
+}
+
+.cmdr-modal{
+  background: #121a1a;
+  border: 2px solid #2aa6a6;
+  border-radius: 12px;
+  padding: 18px 18px 14px;
+  width: min(420px, 92vw);
+  color: #e8f6f6;
+}
+
+.cmdr-modal h3{
+  margin: 0 0 8px 0;
+}
+
+.cmdr-modal p{
+  margin: 0 0 14px 0;
+  opacity: 0.9;
+}
+
+.cmdr-modal-actions{
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.cmdr-modal-actions button{
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #2aa6a6;
+  color: #121a1a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cmdr-modal-actions button:hover{
+  background: #1f8181;
+}
+
+.cmdr-modal-actions button:disabled{
+  background: #444;
+  color: #777;
+  cursor: not-default;
+  opacity: 0.4;
+}

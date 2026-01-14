@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>CMDRogue – Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Title-specific styling -->
+    <link rel="stylesheet" th:href="@{/css/title.css}">
+</head>
+<body>
+
+<div class="title-root">
+
+    <!-- Background layers (for parallax / vignette) -->
+    <div class="bg-layer bg-stars"></div>
+    <div class="bg-layer bg-nebula"></div>
+    <div class="bg-layer bg-vignette"></div>
+
+    <!-- Screen: Title -->
+    <section id="screen-title" class="screen active">
+        <div class="title-content">
+            <div class="logo-block">
+                <h1 class="game-title">
+                    CMDR<span>ogue</span>
+                </h1>
+                <p class="game-subtitle">
+                    A Terminal-Born Roguelike Adventure
+                </p>
+            </div>
+
+            <div class="center-message">
+                <p class="press-any-key">
+                    PRESS ANY KEY OR CLICK TO BEGIN
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen: Main Menu -->
+    <section id="screen-main-menu" class="screen hidden">
+        <div class="menu-panel">
+            <h2 class="menu-title">Main Menu</h2>
+
+            <form class="menu-buttons">
+                <!-- Later this can become proper forms / POSTs if needed -->
+                <button type="button" class="menu-button primary" id="btn-new-game">
+                    New Game
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Screen: Name Entry -->
+    <section id="screen-name-entry" class="screen hidden">
+        <div class="menu-panel">
+            <h2 class="menu-title">Choose Your Name</h2>
+
+            <form class="menu-buttons" id="form-name-entry" onsubmit="return false;">
+                <label for="player-name-input" class="name-label">
+                    Adventurer Name
+                </label>
+
+                <input
+                        id="player-name-input"
+                        type="text"
+                        maxlength="20"
+                        placeholder="Hero"
+                        class="menu-input">
+
+                <button type="button" class="menu-button primary" id="btn-start-game">
+                    Begin Adventure
+                </button>
+
+                <button type="button" class="menu-button secondary" id="btn-cancel-name">
+                    Back
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Bottom TL;DR footer -->
+    <footer class="legal-footer">
+        <p class="legal-tldr">
+            TL;DR: This is a non-commercial demo build of CMDRogue. Gameplay, visuals,
+            and systems are work in progress and may change at any time.
+        </p>
+        <p class="legal-tldr">
+            By continuing, you acknowledge that save data may be reset between versions.
+            Full license and terms will be provided in the in-game “Legal / Credits” menu.
+        </p>
+    </footer>
+
+    <audio id="title-bgm" class="bgm" th:src="@{/audio/music/titleTheme.mp3}" loop>
+        Your browser does not support the audio element.
+    </audio>
+
+</div>
+
+<!-- Vanilla JS for title → menu transitions -->
+<script th:src="@{/js/title.js}"></script>
+
+</body>
+</html>

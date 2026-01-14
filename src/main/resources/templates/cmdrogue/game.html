@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Command Rogue</title>
+    <link rel="stylesheet" th:href="@{/css/cmdrogue.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<div id="game-root" 
+     class="game-container"
+     th:attr="data-world-state=${state.worldState}, 
+              data-game-over=${state.gameOver}">
+
+<!-- HUD -->
+<section class="hud">
+
+        <section class="log">
+            <h2>Log</h2>
+
+            <div class="log-scroll">
+                <p th:if="${#lists.isEmpty(state.history)}">
+                    Welcome to Command Rogue!
+                </p>
+            
+                <p class="historyLine"
+                    th:each="line : ${state.history}"
+                    th:utext="${line}">
+                    Example log line...
+                </p>
+            </div>
+        </section>
+
+    <div class="hud-bar">
+        <!-- LEFT: world / time block -->
+        <div class="hud-time-block">
+            <div class="hud-time-row">
+                <!-- Day / time placeholders for now -->
+                <span class="hud-day"
+                th:text="'Day ' + ${state.player.dayCounter}"></span>
+                <span class="hud-separator">•</span>
+                <span class="hud-time"
+                th:text="${state.currentTime}"></span>
+            </div>
+        </div>
+
+        <!-- RIGHT: player header + stats -->
+        <div class="hud-player-block">
+            <!-- Name + level on one line -->
+            <div class="hud-player-row">
+                <span class="hud-player-name"
+                      th:text="${state.player.name}">
+                    Ace Explorer
+                </span>
+
+                <!-- Level placeholder – hook to real level later -->
+                <span class="hud-player-level">
+                    Lvl <span th:text="${state.player.level}">1</span>
+                </span>
+            </div>
+
+            <!-- Stats row: HP, Stamina, Gold, XP -->
+            <div class="hud-stats-row">
+                <!-- HP -->
+                <span class="hud-stat">
+                    <span class="hud-stat-icon">♥</span>
+                    <span class="hud-stat-label">HP</span>
+                    <span class="hud-stat-value">
+                        <span th:text="${state.playerHp}">100</span> /
+                        <span th:text="${state.playerMaxHp}">100</span>
+                    </span>
+                </span>
+
+                <!-- Stamina -->
+                <span class="hud-stat">
+                    <span class="hud-stat-icon">⚡</span>
+                    <span class="hud-stat-label">STA</span>
+                    <span class="hud-stat-value">
+                        <span th:text="${state.stamina}">10</span> /
+                        <!-- uses Player.getMaxStamina() via property access -->
+                        <span th:text="${state.player.maxStamina}">10</span>
+                    </span>
+                </span>
+
+                <!-- Gold -->
+                <span class="hud-stat">
+                    <span class="hud-stat-icon">🪙</span>
+                    <span class="hud-stat-label">G</span>
+                    <span class="hud-stat-value" th:text="${state.gold}">0</span>
+                </span>
+
+                <!-- XP (placeholder wiring for now) -->
+                <span class="hud-stat hud-stat-xp">
+                    <span class="hud-stat-icon">⭐</span>
+                    <span class="hud-stat-label">XP</span>
+
+                    <!-- Text -->
+                    <span class="hud-xp-text"
+                          th:text="|${state.player.currentXP} / ${state.player.xpToNextLevel}|">
+                        0 / 100
+                    </span>
+
+                    <!-- Tiny progress bar -->
+                    <span class="hud-xp-bar">
+                        <span class="hud-xp-fill"
+                              th:style="'width: ' 
+                                        + (${state.player.currentXP * 100} / ${state.player.xpToNextLevel}) 
+                                        + '%'">
+                        </span>
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- Actions -->
+    <section class="actions">
+
+        <form id="cmdr-action-form" th:action="@{/cmdrogue/action}" method="post"></form>
+
+        <h2>Actions</h2>
+        <form th:action="@{/cmdrogue/action}" 
+                method="post"
+                th:if="${state.menuState == state.MenuState.ADVENTURE}">
+
+            <button type="submit" 
+                    name="action" 
+                    value="move_north"
+                    th:if="${!state.gameOver}"
+                    th:disabled="${!state.canMove('north')}">
+                Move North
+            </button>
+
+            <button type="submit" 
+                    name="action" 
+                    value="move_south"
+                    th:if="${!state.gameOver}"
+                    th:disabled="${!state.canMove('south')}">
+                Move South
+            </button>
+
+            <button type="submit" 
+                    name="action"   
+                    value="move_west"
+                    th:if="${!state.gameOver}"
+                    th:disabled="${!state.canMove('west')}">
+                Move West
+            </button>
+
+            <button type="submit" 
+                    name="action" 
+                    value="move_east"
+                    th:if="${!state.gameOver}"
+                    th:disabled="${!state.canMove('east')}">
+                Move East
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="pickup_menu"
+                    th:if="${state.pickupAvailable} and
+                           !${state.gameOver}">
+                Pick-up...
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="use_item"
+                    th:if="${state.usableItemsAvailable} and
+                           !${state.gameOver}">
+                Use Item...
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="equip_menu"
+                    th:if="${state.equippableItemsAvailable} and 
+                           !${state.gameOver}">
+                Equip...
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    th:if="${!state.gameOver}"
+                    value="wait_menu">
+                Wait...
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="rest"
+                    class="rest-button"
+                    th:if="${!state.gameOver}"
+                    th:disabled="${!state.restButtonActive}"
+                    th:classappend="${!state.restButtonActive} ? ' rest-button--disabled' : ''">
+                Rest
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="search_tile"
+                    th:if="${state.searchButtonActive} and
+                           !${state.gameOver}">
+                Search
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="drop_menu"
+                    th:if="${state.dropButtonActive} and
+                           !${state.gameOver}">
+                Drop Item...
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="chop"
+                    th:if="${state.chopButtonActive} and
+                           !${state.gameOver}"
+                    th:disabled="${!state.chopAvailable}">
+                Chop
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="dig"
+                    th:if="${state.digButtonActive} and
+                           !${state.gameOver}"
+                    th:disabled="${!state.digAvailable}">
+                Dig
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="mine"
+                    th:if="${state.mineButtonActive} and
+                           !${state.gameOver}"
+                    th:disabled="${!state.mineAvailable}">
+                Mine
+            </button>
+
+            <button type="submit" 
+                    name="action"
+                    th:if="${!state.gameOver}" 
+                    value="inventory">
+                Inventory
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="craft_menu"
+                    th:if="${state.craftableItemsAvailable} and
+                           !${state.gameOver}">
+                Craft...
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="smelt_menu"
+                    th:if="${state.smeltButtonActive} and
+                           !${state.gameOver}"
+                    th:disabled="${!state.smeltableItemsAvailable}">
+                Smelt...
+            </button>
+            
+            <button type="submit" name="action" value="new_game">New Game</button>
+            <button type="submit" name="action" value="status" th:if="${!state.gameOver}">Status</button>
+            <button id="btn-quit-game" type="submit" name="action" value="quit_game" th:if="${!state.gameOver}">Quit Game</button>
+
+        </form>
+
+        <!-- ATTACK MENU -->
+        <form method="post"
+            th:action="@{/cmdrogue/action}"
+            th:if="${state.menuState == state.MenuState.ATTACK} or
+                   ${state.menuState == state.MenuState.FLEE_SUB}">
+        
+            <h3>Choose your attack</h3>
+
+            <div th:each="move : ${state.getAttackOptions()}">
+                <button type="submit"
+                        name="action"
+                        th:value="${'combat_move:' + move}">
+                    <span th:text="${#strings.capitalize(move)}"></span>
+                    <span class="stamina-cost"
+                          th:text="${' (STA: ' + state.getStaminaCostForMove(move)+ ')'}">
+                </button>
+            </div>
+
+            <button type="submit"
+                    name="action"
+                    value="use_item"
+                    th:if="${state.usableItemsAvailable}">
+                Use Item...
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="equip_menu"
+                    th:if="${state.equippableItemsAvailable}">
+                Equip...
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="throw_menu"
+                    th:if="${state.throwButtonActive}">
+                Throw...
+            </button>
+
+            <button type="submit" 
+                    name="action" 
+                    value="flee"
+                    class="flee-button"
+                    th:disabled="${state.menuState == state.MenuState.FLEE_SUB}"
+                    th:classappend="${state.menuState == state.MenuState.FLEE_SUB} ? 'flee-button--disabled' : ''">
+                Flee
+            </button>
+
+            <!-- FLEE SUBMENU -->
+            <div method="post"
+                  class="flee-submenu"
+                  th:action="@{/cmdrogue/action}"
+                  th:if="${state.menuState == state.MenuState.FLEE_SUB}">
+
+                <div class="flee-submenu_buttons">
+                    <button type="submit"
+                            name="action"
+                            value="flee_north"
+                            th:disabled="${!state.canMove('north')}">
+                        North
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="flee_south"
+                            th:disabled="${!state.canMove('south')}">
+                        South
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="flee_west"
+                            th:disabled="${!state.canMove('west')}">
+                        West
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="flee_east"
+                            th:disabled="${!state.canMove('east')}">
+                        East
+                    </button>
+                </div>
+
+                <button type="submit" 
+                        name="action" 
+                        value="flee_cancel"
+                        class="flee-submenu_cancel">
+                    Cancel
+                </button>
+            </div>
+        </form>
+
+        <!-- TARGET MENU -->
+        <form method="post" 
+              th:action="@{/cmdrogue/action}" 
+              th:if="${state.menuState == state.MenuState.TARGET}">
+            <h3 th:text="'Choose your target for ' + ${#strings.capitalize(state.pendingAttackMove)} + ':'">
+                Choose your target
+            </h3>
+
+            <div th:each="target : ${state.targetOptions}">
+                <button type="submit"
+                        name="action"
+                        th:value="${'target_choice:' + target}">
+                    <span th:text="${target}">Bandit 1</span>
+                </button>
+            </div>
+
+            <button type="submit" name="action" value="target_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.WAIT}">
+            <h3>Wait for how long?</h3>
+
+            <div class="wait-menu_buttons">
+                <button type="submit"
+                        name="action"
+                        value="wait_1">
+                    Wait 1hr
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="wait_6">
+                    Wait 6hrs
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="wait_12">
+                    Wait 12hrs
+                </button>
+            </div>
+
+            <button type="submit" name="action" value="wait_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <!-- PICKUP MENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.PICKUP}">
+            <h3>Pick up what?</h3>
+
+            <div th:each="opt : ${state.pickupOptions}">
+                <!-- Special case: the "All" option -->
+                <th:block th:if="${opt == 'All'}">
+                    <button type="submit"
+                            name="action"
+                            th:value="${'pickup_choice:' + opt}"
+                            th:text="${opt}">
+                    </button>
+                </th:block>
+            
+                <!-- Normal item options like "Rusty Sword x3" -->
+                <th:block th:unless="${opt == 'All'}"
+                          th:with="
+                            idx=${opt.indexOf(' x')},
+                            baseName=${idx == -1 ? opt : opt.substring(0, idx)},
+                            countText=${idx == -1 ? '' : opt.substring(idx + 2)}
+                          ">
+                    <button type="submit"
+                            name="action"
+                            th:value="${'pickup_choice:' + baseName}">
+                        <!-- Item name -->
+                        <span th:text="${baseName}"></span>
+                        <!-- Count, like stamina span on attack buttons -->
+                        <span class="item-count"
+                              th:if="${countText != ''}"
+                              th:text="${' x' + countText}">
+                        </span>
+                    </button>
+                </th:block>
+            </div>
+        
+            <button type="submit" name="action" value="pickup_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.DROP}">
+            <h3>Drop what?</h3>
+
+            <div th:each="opt : ${state.dropOptions}"
+                 th:with="
+                    idx=${opt.indexOf(' x')},
+                    baseName=${idx == -1 ? opt : opt.substring(0, idx)},
+                    countText=${idx == -1 ? '' : opt.substring(idx + 2)}
+                 ">
+
+                <button type="submit"
+                        name="action"
+                        th:value="${'drop_choice:' + baseName}">
+                    <!-- Item name -->
+                    <span th:text="${baseName}"></span>
+
+                    <!-- Count, same style as pickup menu -->
+                    <span class="item-count"
+                          th:if="${countText != ''}"
+                          th:text="${' x' + countText}">
+                    </span>
+                </button>
+            </div>
+
+            <button type="submit" name="action" value="drop_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <!-- DROP QUANTITY SUBMENU -->
+         <form method="post"
+               th:action="@{/cmdrogue/action}"
+               th:if="${state.menuState == state.MenuState.DROP_QUANTITY}">
+             
+             <h3 th:text="'Drop ' + ${state.pendingDropItemName} + ':'">
+                 Drop item
+             </h3>
+         
+             <div class="drop-quantity_buttons"
+                  th:if="${state.maxDroppableQuantity > 0}">
+                 <button type="submit"
+                         name="action"
+                         value="drop_one">
+                     Drop 1
+                 </button>
+             
+                 <button type="submit"
+                         name="action"
+                         value="drop_all">
+                     Drop All
+                     <span class="item-count"
+                           th:text="${'(max ' + state.maxDroppableQuantity + ')'}">
+                     </span>
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="drop_cancel">
+                    Cancel
+                </button>
+            </div>
+        </form>
+
+        <!-- CRAFT MENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.CRAFT}">
+            <h3>Craft what?</h3>
+
+            <div class="craft-menu_options">
+                <div th:each="entry : ${state.craftOptions}">
+                    <button type="submit"
+                            name="action"
+                            th:value="${'craft_choice:' + entry.key}"
+                            th:disabled="${entry.value == 0}"
+                            th:classappend="${entry.value == 0} ? ' button--disabled' : ''">
+                        <span th:text="${entry.key}"></span>
+                
+                        <span class="item-count"
+                              th:text="${' (max ' + entry.value + ')'}">
+                        </span>
+                    </button>
+                </div>
+            </div>
+        
+            <button type="submit" name="action" value="craft_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <!-- CRAFT QUANTITY SUBMENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.CRAFT_QUANTITY}">
+            <h3 th:text="'Craft ' + ${state.pendingCraftItemName} + ':'">
+                Craft item
+            </h3>
+        
+            <p th:if="${state.maxCraftableQuantity == 0}">
+                You don't have the materials to craft this right now.
+            </p>
+        
+            <div class="craft-quantity_buttons"
+                 th:if="${state.maxCraftableQuantity > 0}">
+                <button type="submit"
+                        name="action"
+                        value="craft_one">
+                    Craft 1
+                </button>
+                <button type="submit"
+                        name="action"
+                        value="craft_five">
+                    Craft 5
+                </button>
+                <button type="submit"
+                        name="action"
+                        value="craft_ten">
+                    Craft 10
+                </button>
+            
+                <button type="submit"
+                        name="action"
+                        value="craft_all">
+                    Craft All
+                    <span class="item-count"
+                          th:text="${'(max ' + state.maxCraftableQuantity + ')'}">
+                    </span>
+                </button>
+                <button type="submit"
+                        name="action"
+                        value="craft_cancel">
+                    Cancel
+                </button>
+            </div>
+        </form>
+
+        <!-- SMELT MENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.SMELT}">
+            <h3>Smelt what?</h3>
+
+            <div class="craft-menu_options">
+                <div th:each="entry : ${state.smeltOptions}">
+                    <button type="submit"
+                            name="action"
+                            th:value="${'smelt_choice:' + entry.key}"
+                            th:disabled="${entry.value == 0}"
+                            th:classappend="${entry.value == 0} ? ' button--disabled' : ''">
+                        <span th:text="${entry.key}"></span>
+                
+                        <span class="item-count"
+                              th:text="${' (max ' + entry.value + ')'}">
+                        </span>
+                    </button>
+                </div>
+            </div>
+        
+            <button type="submit" name="action" value="smelt_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <!-- SMELT QUANTITY SUBMENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.SMELT_QUANTITY}">
+            <h3 th:text="'Smelt ' + ${state.pendingSmeltItemName} + ':'">
+                Smelt item
+            </h3>
+        
+            <div class="craft-quantity_buttons"
+                 th:if="${state.maxSmeltableQuantity > 0}">
+                <button type="submit"
+                        name="action"
+                        value="smelt_one">
+                    Smelt 1
+                </button>
+                <button type="submit"
+                        name="action"
+                        value="smelt_five">
+                    Smelt 5
+                </button>
+                <button type="submit"
+                        name="action"
+                        value="smelt_ten">
+                    Smelt 10
+                </button>
+            
+                <button type="submit"
+                        name="action"
+                        value="smelt_all">
+                    Smelt All
+                    <span class="item-count"
+                          th:text="${'(max ' + state.maxSmeltableQuantity + ')'}">
+                    </span>
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="smelt_cancel">
+                    Cancel
+                </button>
+            </div>
+        </form>
+
+        <!-- USE ITEM SUBMENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.usableItemsAvailable} and ${state.menuState == state.MenuState.USE_ITEM}">
+            <h3>Use which item?</h3>
+
+            <div th:each="opt : ${state.useItemOptions}"
+                 th:with="
+                    idx=${opt.indexOf(' x')},
+                    baseName=${idx == -1 ? opt : opt.substring(0, idx)},
+                    countText=${idx == -1 ? '' : opt.substring(idx + 2)}
+                 ">
+
+                <button type="submit"
+                        name="action"
+                        th:value="${'use_choice:' + baseName}">
+                    <!-- Item name -->
+                    <span th:text="${baseName}"></span>
+
+                    <!-- Count, same style as pickup menu -->
+                    <span class="item-count"
+                          th:if="${countText != ''}"
+                          th:text="${' x' + countText}">
+                    </span>
+                </button>
+            </div>
+        
+            <button type="submit" name="action" value="use_item_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <!-- THROW SUBMENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.THROW}">
+            <h3>Throw which item?</h3>
+            
+            <div th:each="opt : ${state.throwOptions}"
+                 th:with="
+                    idx=${opt.indexOf(' x')},
+                    baseName=${idx == -1 ? opt : opt.substring(0, idx)},
+                    countText=${idx == -1 ? '' : opt.substring(idx + 2)}
+                 ">
+                <button type="submit"
+                        name="action"
+                        th:value="${'throw_choice:' + baseName}">
+                    <!-- Item name -->
+                    <span th:text="${baseName}"></span>
+            
+                    <!-- Count, same style as pickup/use menus -->
+                    <span class="item-count"
+                          th:if="${countText != ''}"
+                          th:text="${' x' + countText}">
+                    </span>
+                </button>
+            </div>
+        
+            <button type="submit" name="action" value="throw_cancel">
+                Cancel
+            </button>
+        </form>
+
+
+        <!-- EQUIP SUBMENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.EQUIP}">
+            <h3>Equip which item?</h3>
+
+            <div th:each="opt : ${state.equipOptions}"
+                 th:with="
+                    idx=${opt.indexOf(' x')},
+                    baseName=${idx == -1 ? opt : opt.substring(0, idx)},
+                    countText=${idx == -1 ? '' : opt.substring(idx + 2)}
+                 ">
+
+                <button type="submit"
+                        name="action"
+                        th:value="${'equip_choice:' + baseName}">
+                    <!-- Item name -->
+                    <span th:text="${baseName}"></span>
+
+                    <!-- Count -->
+                    <span class="item-count"
+                          th:if="${countText != ''}"
+                          th:text="${' x' + countText}">
+                    </span>
+                </button>
+            </div>
+        
+            <button type="submit" name="action" value="equip_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <form th:action="@{/cmdrogue/action}"
+              method="post"
+              th:if="${state.menuState == state.MenuState.CONVERSATION}">
+            
+            <h3 th:text="'Talk to ' + ${state.activeNpcFullName} + '...'">
+                Talk to NPC...
+            </h3>
+
+            <div th:each="opt, iterStat : ${state.conversationOptions}">
+                <button type="submit"
+                        name="action"
+                        th:value="${'conversation_choice:' + (iterStat.index + 1)}">
+                    <span th:text="${iterStat.index + 1}">0</span>
+                </button>
+            </div>
+
+            <button type="submit" 
+                    name="action" 
+                    value="conversation_cancel">
+                Back
+            </button>
+        </form>
+
+        <form method="post"
+              th:action="@{/cmdrogue/action}"
+              th:if="${state.menuState == state.MenuState.TRADING}">
+
+            <h3 th:text="'Trading with ' + ${state.activeNpcFullName} + '...'">
+                Trading with NPC...
+            </h3>
+
+            <div class="trade-buttons">
+                <button type="submit"
+                        name="action"
+                        value="trade_buy">
+                    Buy
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="trade_sell">
+                    Sell
+                </button>
+
+                <button type="submit" 
+                        name="action" 
+                        value="trade_cancel">
+                    Cancel
+                </button>
+            </div>
+        </form>
+
+        <form method="post"
+              th:action="@{/cmdrogue/action}"
+              th:if="${state.menuState == state.MenuState.TRADE_BUY}">
+
+              <h3>Buy...</h3>
+
+              <div class="trade-menu_options">
+                <div th:each="entry : ${state.tradeBuyOptions}">
+                    <button type="submit"
+                            name="action"
+                            th:value="${'trade_buy_choice:' + entry.key}">
+
+                            <span th:text="${entry.key}">Potion</span>
+                    </button>
+                </div>
+              </div>
+
+            <button type="submit" 
+                    name="action" 
+                    value="trade_buy_cancel">
+                Back
+            </button>
+        </form>
+
+        <!-- BUY QUANTITY MENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.TRADE_BUY_QUANTITY}">
+
+            <h3 th:text="'Buy ' + ${state.pendingTradeItemName} + ':'">
+                Buy item
+            </h3>
+        
+            <div class="trade-quantity_buttons">
+                <button type="submit" name="action" value="trade_buy_qty:1">
+                    Buy x1
+                </button>
+            
+                <button type="submit" name="action" value="trade_buy_qty:5">
+                    Buy x5
+                </button>
+            
+                <button type="submit" name="action" value="trade_buy_qty:10">
+                    Buy x10
+                </button>
+            
+                <button type="submit" name="action" value="trade_buy_qty:all">
+                    Buy all
+                </button>
+            
+                <button type="submit" name="action" value="trade_buy_qty:back">
+                    Back
+                </button>
+            </div>
+        </form>
+
+
+        <!-- SELL MENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.TRADE_SELL}">
+
+            <h3>Sell what?</h3>
+
+            <div class="trade-menu_options">
+                <!-- tradeSellOptions is a Map<String,Integer> -->
+                <div th:each="entry : ${state.tradeSellOptions}">
+                    <button type="submit"
+                            name="action"
+                            th:value="${'trade_sell_choice:' + entry.key}">
+                        <!-- Item name -->
+                        <span th:text="${entry.key}">Slime Gel</span>
+                    </button>
+                </div>
+            </div>
+        
+            <button type="submit"
+                    name="action"
+                    value="trade_sell_cancel">
+                Cancel
+            </button>
+        </form>
+
+        <!-- SELL QUANTITY MENU -->
+        <form th:action="@{/cmdrogue/action}" method="post"
+              th:if="${state.menuState == state.MenuState.TRADE_SELL_QUANTITY}">
+
+            <h3 th:text="'Sell ' + ${state.pendingTradeItemName} + ':'">
+                Sell item
+            </h3>
+        
+            <div class="trade-quantity_buttons">
+                <button type="submit" name="action" value="trade_sell_qty:1">
+                    Sell x1
+                </button>
+            
+                <button type="submit" name="action" value="trade_sell_qty:5">
+                    Sell x5
+                </button>
+            
+                <button type="submit" name="action" value="trade_sell_qty:10">
+                    Sell x10
+                </button>
+            
+                <button type="submit" name="action" value="trade_sell_qty:all">
+                    Sell all
+                </button>
+            
+                <button type="submit" name="action" value="trade_sell_qty:back">
+                    Back
+                </button>
+            </div>
+        </form>
+
+    </section>
+
+    <section>
+        <form class="npc_talk"
+              method="post"
+              th:action="@{/cmdrogue/action}"
+              th:if="${state.menuState != state.MenuState.CONVERSATION} and
+                     ${state.menuState != state.MenuState.TRADING}">
+            <div class="npc-talk-block"
+                 th:each="npcName : ${state.npcOptions}">
+
+                <h2>Talk to...</h2> 
+
+                <div class="action">
+                    <button type="submit"
+                            name="action"
+                            th:value="${'npc_talk:' + npcName}">
+                        <span th:text="${npcName}">NPC</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <!-- Cheat console overlay -->
+    <div id="cheat-console" class="cheat-console">
+        <form th:action="@{/cmdrogue/action}" method="post">
+            <label for="cheat-input" class="cheat-label">Cheat:</label>
+            <input type="text"
+                   id="cheat-input"
+                   name="cheatInput"
+                   autocomplete="off"
+                   placeholder="enter cheat or raw command..." />
+
+            <button type="submit" name="action" value="cheat_command">
+                OK
+            </button>
+        </form>
+        <div class="cheat-hint">
+            Press ` (backtick) to toggle • Esc to close
+        </div>
+    </div>
+
+    <div id="quit-modal-backdrop" class="cmdr-modal-backdrop cmdr-hidden" aria-hidden="true">
+      <div class="cmdr-modal">
+        <h3>Quit to Title Screen?</h3>
+        <p>Your current run will be abandoned and you’ll return to the title screen.</p>
+        <div class="cmdr-modal-actions">
+          <button type="button" id="btn-quit-confirm">Yes, Quit</button>
+          <button type="button" id="btn-quit-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+</div>
+    <script th:src="@{../js/game.js}"></script>
+
+    <!-- Music skeleton – picks track based on world state -->
+    <audio id="music-exploring" loop>
+        <source th:src="@{/audio/music/exploringWorldSong.mp3}" type="audio/mpeg">
+    </audio>
+
+    <audio id="music-combat" loop>
+        <source th:src="@{/audio/music/inCombatSong.mp3}" type="audio/mpeg">
+    </audio>
+
+    <audio id="music-gameOver" preload="auto">
+        <source th:src="@{/audio/music/gameOverTheme.mp3}" type="audio/mpeg">
+    </audio>
+
+</body>
+</html>

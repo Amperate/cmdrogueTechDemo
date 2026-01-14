@@ -1,0 +1,307 @@
+:root {
+    --accent: #7fffd4;
+    --accent-soft: #00e5ff;
+    --bg-base: #05060b;
+    --text-main: #f5f5ff;
+    --text-soft: #d0e4ffbb;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top, #1b2735 0, #090a0f 55%);
+    color: var(--text-main);
+    overflow: hidden;
+}
+
+/* Root wrapper */
+.title-root {
+    position: relative;
+    min-height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+/* Background layers */
+.bg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Simple starfield */
+.bg-stars {
+    background-image:
+        radial-gradient(2px 2px at 15% 20%, #ffffffaa 0, transparent 60%),
+        radial-gradient(1.5px 1.5px at 75% 40%, #ffffff88 0, transparent 60%),
+        radial-gradient(1.5px 1.5px at 60% 80%, #ffffff66 0, transparent 60%);
+    background-color: #05060b;
+    animation: starsDrift 60s linear infinite;
+}
+
+.bg-nebula {
+    background:
+        radial-gradient(circle at 15% 10%, #8128ff33 0, transparent 55%),
+        radial-gradient(circle at 80% 70%, #00d4ff33 0, transparent 55%);
+    mix-blend-mode: screen;
+    animation: nebulaPulse 18s ease-in-out infinite alternate;
+}
+
+.bg-vignette {
+    background: radial-gradient(circle at center, transparent 0, transparent 40%, #000000dd 100%);
+}
+
+/* Screens */
+.screen {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    width: 100vw;
+    display: none;
+}
+
+.screen.active {
+    display: flex;
+}
+
+.screen.hidden {
+    display: none;
+}
+
+/* Title layout */
+#screen-title .title-content {
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    width: min(960px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.logo-block {
+    margin-bottom: 3rem;
+}
+
+.game-title {
+    font-family: "Cinzel", "Trajan Pro", system-ui, serif;
+    font-size: clamp(3rem, 7vw, 5rem);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-indent: 0.25em;
+    margin: 0;
+    color: var(--text-main);
+    text-shadow:
+        0 0 12px #7fffd4bb,
+        0 0 32px #00e5ff77;
+}
+
+.game-title span {
+    color: var(--accent);
+}
+
+.game-subtitle {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+}
+
+.center-message {
+    margin-top: 1rem;
+}
+
+.press-any-key {
+    font-size: 0.9rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #ffffffdd;
+    animation: pulseText 1.8s ease-in-out infinite;
+}
+
+/* Main menu */
+#screen-main-menu {
+    align-items: center;
+    justify-content: center;
+}
+
+.menu-panel {
+    background: #05060bcc;
+    border-radius: 1.4rem;
+    padding: 2rem 3rem;
+    border: 1px solid #7fffd455;
+    box-shadow:
+        0 0 20px #000000aa,
+        0 0 40px #00e5ff33;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+    max-width: 420px;
+    width: 90%;
+}
+
+.menu-title {
+    margin-bottom: 1rem;
+    font-size: 1.4rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #f5f5ff;
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.menu-button {
+    border: none;
+    border-radius: 999px;
+    padding: 0.65rem 2.5rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+    color: #020309;
+    transition:
+        transform 0.08s ease-out,
+        box-shadow 0.08s ease-out,
+        opacity 0.2s;
+    box-shadow: 0 0 8px #00e5ff77;
+}
+
+.menu-button.primary {
+    font-weight: 600;
+}
+
+.menu-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 0 16px #00e5ffaa;
+}
+
+.menu-button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 0 6px #00e5ff66;
+}
+
+.menu-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.menu-button.secondary {
+    background: transparent;
+    color: #bfc7d7;
+    border: 1px solid #bfc7d777;
+    box-shadow: none;
+}
+
+/* Footer / TL;DR */
+.legal-footer {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.75rem 1.5rem 1.25rem;
+    z-index: 2;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: #bfc7d7cc;
+    background: linear-gradient(to top, #000000aa, transparent);
+}
+
+.legal-tldr + .legal-tldr {
+    margin-top: 0.25rem;
+}
+
+/* Audio */
+.bgm {
+    display: none;
+}
+
+.menu-input {
+    width: 100%;
+    margin: 0.75rem 0 1.25rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--accent-soft);
+    background: rgba(5, 6, 11, 0.9);
+    color: var(--text-main);
+    font-size: 1rem;
+}
+
+.menu-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.name-label {
+    align-self: flex-start;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    margin-top: 0.5rem;
+}
+
+/* Animations */
+@keyframes starsDrift {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-40px, -60px, 0);
+    }
+}
+
+@keyframes nebulaPulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.75;
+    }
+    100% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+
+@keyframes pulseText {
+    0% {
+        opacity: 0.25;
+        transform: translateY(0);
+        text-shadow: 0 0 6px #7fffd433;
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-2px);
+        text-shadow: 0 0 18px #7fffd477;
+    }
+    100% {
+        opacity: 0.25;
+        transform: translateY(0);
+        text-shadow: 0 0 6px #7fffd433;
+    }
+}
+
+@media (max-width: 700px) {
+    .menu-panel {
+        padding-inline: 1.5rem;
+    }
+
+    .legal-footer {
+        font-size: 0.65rem;
+    }
+}
